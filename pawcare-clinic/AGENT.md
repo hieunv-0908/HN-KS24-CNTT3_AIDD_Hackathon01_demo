@@ -7,7 +7,13 @@ Tài liệu này quy định các quy ước kỹ thuật và quy trình làm vi
 
 ---
 
-## 1. Quy ước đặt tên & ngôn ngữ mã nguồn
+## 1. Stack & Lệnh chuẩn
+- **Stack**: Backend Java 17 + Spring Boot 3 + MySQL 8 (cổng `8080`); Frontend React + Vite (cổng `5173`).
+- **Chạy Backend**: dùng Gradle Wrapper có sẵn trong `backend/` bằng lệnh `.\gradlew.bat bootRun` (Windows) hoặc `./gradlew bootRun` (macOS); **không** dùng Gradle cài ngoài.
+- **Chạy & build Frontend**: cài thư viện bằng `npm install`, chạy dev bằng `npm run dev`, kiểm tra build production bằng `npm run build` trong `frontend/`.
+- **Nạp lại CSDL mẫu**: dừng Backend trước khi chạy `database/init.sql`, chạy xong mới bật lại Backend.
+
+## 2. Quy ước đặt tên & ngôn ngữ mã nguồn
 - Mọi tệp, lớp, hàm, biến, bảng, cột và đường dẫn API mới phải đặt bằng tiếng Anh có nghĩa (VD: `StayRescheduleHistory`, `stay_reschedule_history`, `rescheduleStay`, `completeStay`, `DailyReportResponse`).
 
 ## 2. Kiến trúc phân lớp Backend (`backend/src/main/java/com/pawcare/`)
@@ -35,8 +41,10 @@ Tài liệu này quy định các quy ước kỹ thuật và quy trình làm vi
 - Mọi lời gọi API Frontend tập trung trong `frontend/src/api/staysApi.js`, xử lý lỗi qua `parseResponse`, hiển thị lỗi lên UI, không để lỗi đỏ trên Console, `npm run build` không lỗi.
 
 ## 7. Git & an toàn kho mã
-- Không commit `.env`, `backend/build/`, `backend/.gradle/`, `frontend/node_modules/`.
+- Giữ nguyên `PAWCARE_TODAY=2026-12-20` trong `.env`.
+- Không phá hỏng các API và tính năng đã có sẵn (`GET /api/health`, `GET /api/stays`, `POST /api/stays`).
 - Không sửa `sample-agent.diff` và `database/init.sql`.
+- Không commit `.env`, `backend/build/`, `backend/.gradle/`, `frontend/node_modules/`.
 - Commit theo tiến độ sau mỗi bước hoàn thành; giữ `git status` sạch.
 
 ## 8. Quy trình triển khai tuần tự

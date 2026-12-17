@@ -81,7 +81,23 @@ Tạo thêm bảng `stay_reschedule_history` (Entity `StayRescheduleHistory`):
   - *Trường hợp biên*:
     - Thiếu `date`, rỗng, sai định dạng `YYYY-MM-DD`, hoặc ngày không có thật (`2026-02-31`) → `400`.
     - Ngày hợp lệ nhưng không có đơn nào → trả `200` với các số đếm/tổng bằng `0` và số chỗ còn trống bằng `4`.
-  - *Nội dung trả về*:
+  - *Nội dung trả về* (`200 OK`):
+    ```json
+    {
+      "date": "2026-12-19",
+      "capacity": {
+        "small": { "booked": 1, "available": 3, "total": 4 },
+        "large": { "booked": 1, "available": 3, "total": 4 }
+      },
+      "revenue": {
+        "completedCount": 2,
+        "totalPrice": 650000,
+        "totalFee": 60000,
+        "discount": 40000,
+        "finalAmount": 670000
+      }
+    }
+    ```
     - `capacity`: công suất ngày `date` tách riêng `SMALL` và `LARGE` (số đơn `BOOKED` có `checkInDate == date` và số chỗ còn trống `4 - booked`).
     - `revenue`: tổng hợp các đơn `COMPLETED` có `completedDate == date`, gồm `completedCount`, `totalPrice`, `totalFee`, `discount`, `finalAmount`.
 - **Giao diện React**:
@@ -94,4 +110,4 @@ Tạo thêm bảng `stay_reschedule_history` (Entity `StayRescheduleHistory`):
 - Không thay đổi `PAWCARE_TODAY` (`2026-12-20`), không thay đổi hành vi `GET /api/health` và `POST /api/stays` đã có sẵn.
 - Không sửa tệp `sample-agent.diff` và không chỉnh sửa cấu trúc/dữ liệu mẫu gốc trong `database/init.sql`.
 - Không hỗ trợ xoá cứng (hard delete) đơn, không hoàn tác trạng thái `CANCELLED` hoặc `COMPLETED`, không hỗ trợ mã giảm giá ngoài `PAW10`.
-- Không xuất tệp báo cáo (CSV/PDF/Excel) hoặc vẽ biểu đồ nâng cao.
+- Không làm thêm chức năng ngoài mục 4.1–4.3, không chỉnh giao diện ngoài phần cần thiết, không xuất tệp báo cáo (CSV/PDF/Excel) hoặc vẽ biểu đồ nâng cao.
