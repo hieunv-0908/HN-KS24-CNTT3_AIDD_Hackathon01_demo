@@ -91,3 +91,13 @@ Ghi chép tiến độ từng bước thực hiện, kết quả kiểm chứng 
 - **Kết quả kiểm chứng**:
   - Đủ 3 tệp độc lập theo yêu cầu mục 4.5: `AGENT.md` (quy ước), `SPEC.md` (đặc tả), `PLAN.md` (kế hoạch).
   - Commit tiến độ và `git status` sạch.
+
+## Mốc 8 — Rà soát tài liệu theo tiêu chí chấm điểm
+- **Thời điểm**: 2026-12-17
+- **Nội dung thực hiện**:
+  - Bổ sung mục **Stack & Lệnh chuẩn** (`Java 17`, `Spring Boot 3`, `MySQL 8`, `React + Vite`, `.\gradlew.bat bootRun`, `npm run build`) và giới hạn bảo toàn `GET /api/stays`, `POST /api/stays` vào `AGENT.md`.
+  - Bổ sung ví dụ JSON response cho `GET /api/reports/daily` và làm rõ phạm vi không làm trong `SPEC.md`.
+  - Bổ sung lệnh `curl.exe` và câu truy vấn MySQL kiểm chứng cụ thể vào `PLAN.md`.
+  - Cập nhật `git status`, `git log --oneline`, `git diff --stat` thực tế vào mục 6 của `submission.md`.
+- **Kết quả kiểm chứng**:
+  - Đáp ứng đầy đủ các tiêu chí của mục 1–4 trong bảng kiểm rà soát, `git status` sạch.

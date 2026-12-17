@@ -215,6 +215,9 @@ Dán kết quả `git log --oneline`, `git diff --stat <commit đầu> HEAD`, `g
 
 ```text
 $ git log --oneline
+ddd2a41 docs: refine AGENT.md, SPEC.md, and PLAN.md against rubric
+168a7d6 docs: separate business spec into SPEC.md and update submission
+cbc6d47 docs: complete submission evidence, diff review, and work history
 5c2662c feat(step-3): implement complete stay with PAW10 discount and daily report
 e7aa95e feat(step-2): implement reschedule stay with fee rules and history
 51e0ae6 feat(step-1): implement petName filter, 400 status validation, and cancel stay
@@ -223,9 +226,10 @@ ddc8766 docs: complete step 0 verification and sequential rule
 42226a0 chore: initial starter-kit
 
 $ git diff --stat 42226a0 HEAD
- pawcare-clinic/AGENT.md                            | 107 ++++++++-
+ pawcare-clinic/AGENT.md                            |  59 ++++-
  pawcare-clinic/PLAN.md                             |  52 +++++
- pawcare-clinic/WORK_HISTORY.md                     |  73 ++++++
+ pawcare-clinic/SPEC.md                             | 113 ++++++++++
+ pawcare-clinic/WORK_HISTORY.md                     |  93 ++++++++
  .../com/pawcare/controller/ReportController.java   |  23 ++
  .../com/pawcare/controller/StayController.java     |  34 ++-
  .../java/com/pawcare/dto/CompleteStayRequest.java  |   8 +
@@ -238,7 +242,12 @@ $ git diff --stat 42226a0 HEAD
  .../main/java/com/pawcare/service/StayService.java | 183 ++++++++++++++-
  pawcare-clinic/frontend/src/App.jsx                | 245 ++++++++++++++++++++-
  pawcare-clinic/frontend/src/api/staysApi.js        |  44 +++-
- 15 files changed, 913 insertions(+), 21 deletions(-)
+ submission.md                                      | 203 +++++++++++++++--
+ 17 files changed, 1185 insertions(+), 37 deletions(-)
+
+$ git status
+On branch master
+nothing to commit, working tree clean
 
 $ npm run build (trong pawcare-clinic/frontend)
 ✓ 32 modules transformed.
@@ -247,5 +256,5 @@ dist/assets/index-CpeTF0i0.css    0.97 kB │ gzip:  0.47 kB
 dist/assets/index-vexZU4yQ.js   151.65 kB │ gzip: 48.47 kB
 ✓ built in 998ms
 
-Nhận xét phạm vi sửa: Chỉ chỉnh sửa đúng các tệp tài liệu quy ước/kế hoạch/lịch sử và mã nguồn Backend/Frontend phục vụ mục 4.1–4.3; không sửa database/init.sql, không sửa sample-agent.diff, không commit .env, backend/build/, backend/.gradle/ hay frontend/node_modules/.
+Nhận xét phạm vi sửa: Chỉ chỉnh sửa đúng các tệp tài liệu quy ước/đặc tả/kế hoạch/lịch sử/nộp bài và mã nguồn Backend/Frontend phục vụ mục 4.1–4.3; không sửa database/init.sql, không sửa sample-agent.diff, không commit .env, backend/build/, backend/.gradle/ hay frontend/node_modules/.
 ```
