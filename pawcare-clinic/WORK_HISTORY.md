@@ -32,3 +32,15 @@ Ghi chép tiến độ từng bước thực hiện, kết quả kiểm chứng 
 - **Kết quả kiểm chứng**:
   - `init.sql` nạp thành công (exit code 0).
   - `GET http://localhost:8080/api/health` trả về `{"today":"2026-12-20","ok":true}`.
+
+## Mốc 3 — Bước 1: Lọc theo tên & Huỷ đơn (Mục 4.1)
+- **Thời điểm**: 2026-12-17
+- **Nội dung thực hiện**:
+  - Backend (`StayService.java`, `StayController.java`): hỗ trợ lọc `petName` (trim, không phân biệt hoa/thường, kết hợp với `status`), trả `400` khi `status` lọc không hợp lệ, thêm `POST /api/stays/{id}/cancel`.
+  - Frontend (`staysApi.js`, `App.jsx`): thêm ô nhập tên thú cưng và nút **Huỷ** cho đơn `BOOKED`.
+- **Kết quả kiểm chứng**:
+  - `GET /api/stays?petName=%20milo%20` → `200`, tìm thấy `Milo`.
+  - `GET /api/stays?status=BOOKED&petName=bo` → `200`, tìm thấy `Bong` (id 2).
+  - `GET /api/stays?status=UNKNOWN` → `400` (`Invalid status filter: UNKNOWN`).
+  - `POST /api/stays/1/cancel` → `200` (`status=CANCELLED`), dòng vẫn còn trong DB; huỷ lại `id=1` hoặc `id=5` (`COMPLETED`) → `409`; `id=999` → `404`.
+  - `npm run build` tại `frontend/` thành công (`dist/index.html`).
