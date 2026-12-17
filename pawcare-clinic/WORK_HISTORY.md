@@ -57,3 +57,17 @@ Ghi chép tiến độ từng bước thực hiện, kết quả kiểm chứng 
   - Hết chỗ `SMALL` ngày `2026-12-26` (`id=15`) → `409`; quá 2 lần (`id=10`) → `409`; quá ngày nhận chuồng (`id=13`) → `409`; trạng thái `CANCELLED` (`id=4`) → `409`; ngày sai `2026-02-31` (`id=11`) → `400`; `id=999` → `404`.
   - `GET /api/stays/2/reschedules` trả về lịch sử đã lưu trong MySQL (`200`).
   - `npm run build` tại `frontend/` thành công (845ms).
+
+## Mốc 5 — Bước 3: Hoàn tất đơn & Báo cáo theo ngày (Mục 4.3)
+- **Thời điểm**: 2026-12-17
+- **Nội dung thực hiện**:
+  - Backend: tạo `CompleteStayRequest`, `DailyReportResponse`, `ReportController`; cập nhật `StayRepository`, `StayService`, `StayController` cho `POST /api/stays/{id}/complete` và `GET /api/reports/daily?date=YYYY-MM-DD`.
+  - Frontend (`staysApi.js`, `App.jsx`): thêm nút **Hoàn tất** (nhập tùy chọn `loyaltyCode`), cột Giảm giá & Thực thu, và khu vực **Báo cáo theo ngày**.
+- **Kết quả kiểm chứng**:
+  - Hoàn tất không mã (`id=16`, `totalPrice=400000`, `totalFee=60000`) → `discount=0`, `finalAmount=460000`, `200`.
+  - Hoàn tất với `PAW10` (`id=3`, 2 đêm, `500000`) → `discount=50000`, `finalAmount=450000`, `200`.
+  - Hoàn tất với `PAW10` chạm trần (`id=14`, 5 đêm, `1250000`) → `discount=100000`, `finalAmount=1150000`, `200`.
+  - `PAW10` cho đơn 1 đêm (`id=13`) → `400`; mã sai `VIP99` (`id=12`) → `400`; chưa tới ngày nhận chuồng (`id=1`) → `409`; đổi lịch hoặc huỷ sau `COMPLETED` (`id=3`) → `409`.
+  - Báo cáo `2026-12-19` → `SMALL booked=1/available=3`, `LARGE booked=1/available=3`, `completedCount=2`, `totalPrice=650000`, `totalFee=60000`, `discount=40000`, `finalAmount=670000` (`200`).
+  - Thiếu ngày hoặc ngày sai `2026-02-31` → `400`.
+  - `npm run build` tại `frontend/` thành công (998ms).
