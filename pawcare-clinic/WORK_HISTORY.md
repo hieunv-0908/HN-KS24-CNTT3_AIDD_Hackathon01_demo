@@ -1,0 +1,24 @@
+# WORK_HISTORY.md — Lịch sử làm việc (`pawcare-clinic`)
+
+Ghi chép tiến độ từng bước thực hiện, kết quả kiểm chứng và mã commit tương ứng.
+
+---
+
+## Mốc 0 — Khởi tạo Git với starter-kit gốc
+- **Thời điểm**: 2026-12-17
+- **Nội dung thực hiện**:
+  - Khởi tạo Git repository tại thư mục gốc `starter-kit/`.
+  - Kiểm tra `.gitignore` trong `pawcare-clinic/` bằng `git add -n .` để đảm bảo `.env`, `backend/.gradle/`, `frontend/node_modules/` không bị theo dõi.
+  - Tạo commit đầu tiên giữ nguyên trạng thái `starter-kit` chưa chỉnh sửa.
+- **Kết quả kiểm chứng**:
+  - Commit `42226a0` (`chore: initial starter-kit`) đã tạo thành công với 34 tệp gốc.
+
+## Mốc 1 — Hoàn thiện Quy ước, Đặc tả & Kế hoạch
+- **Thời điểm**: 2026-12-17
+- **Nội dung thực hiện**:
+  - Viết đầy đủ Quy ước dự án và Đặc tả (kèm trường hợp biên và phạm vi không làm) vào `pawcare-clinic/AGENT.md`.
+  - Viết Kế hoạch chia bước kèm cách kiểm chứng từng bước vào `pawcare-clinic/PLAN.md`.
+  - Khởi tạo tệp lịch sử làm việc `pawcare-clinic/WORK_HISTORY.md`.
+- **Kết quả kiểm chứng**:
+  - Đã kiểm tra cấu trúc mã nguồn thực tế (`com.pawcare.*`, `application.properties`, `database/init.sql`, `staysApi.js`) để đồng bộ tên gọi và cấu hình.
+  - Commit theo tiến độ ngay sau khi lưu tệp.
