@@ -71,3 +71,13 @@ Ghi chép tiến độ từng bước thực hiện, kết quả kiểm chứng 
   - Báo cáo `2026-12-19` → `SMALL booked=1/available=3`, `LARGE booked=1/available=3`, `completedCount=2`, `totalPrice=650000`, `totalFee=60000`, `discount=40000`, `finalAmount=670000` (`200`).
   - Thiếu ngày hoặc ngày sai `2026-02-31` → `400`.
   - `npm run build` tại `frontend/` thành công (998ms).
+
+## Mốc 6 — Bước 4: Nghiệm thu, Phản biện & Bàn giao
+- **Thời điểm**: 2026-12-17
+- **Nội dung thực hiện**:
+  - Phân tích 3 lỗi nghiệp vụ trong `sample-agent.diff` và ghi bảng phản biện vào mục 5 của `submission.md`.
+  - Ghi đầy đủ tài liệu chuẩn bị, bằng chứng chạy thật mục 4.1–4.3, thống kê `git log --oneline`, `git diff --stat`, `npm run build` vào `submission.md`.
+  - Kiểm tra `git status` sạch, xác nhận không theo dõi `.env`, `backend/build/`, `backend/.gradle/`, `frontend/node_modules/`.
+- **Kết quả kiểm chứng**:
+  - `sample-agent.diff` và `database/init.sql` giữ nguyên không chỉnh sửa.
+  - `git status` sạch sau commit bàn giao.
