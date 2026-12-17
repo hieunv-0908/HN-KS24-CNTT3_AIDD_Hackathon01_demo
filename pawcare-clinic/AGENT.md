@@ -26,6 +26,10 @@
 7. **Git & an toàn kho mã**
    - Không commit `.env`, `backend/build/`, `backend/.gradle/`, `frontend/node_modules/`.
    - Commit theo tiến độ sau mỗi bước hoàn thành; giữ `git status` sạch.
+8. **Quy trình triển khai tuần tự**
+   - Triển khai `PLAN.md` tuần tự từng bước: chỉ chuyển sang bước tiếp theo khi bước hiện tại đã chạy kiểm chứng thành công.
+   - Nếu một bước không thành công hoặc gặp vấn đề môi trường/nghiệp vụ cần hỗ trợ, dừng lại và báo cáo ngay cho người dùng trước khi tiếp tục.
+   - Sau mỗi bước hoàn thành, cập nhật `WORK_HISTORY.md` và commit theo tiến độ.
 
 ---
 

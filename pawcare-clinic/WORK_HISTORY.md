@@ -22,3 +22,13 @@ Ghi chép tiến độ từng bước thực hiện, kết quả kiểm chứng 
 - **Kết quả kiểm chứng**:
   - Đã kiểm tra cấu trúc mã nguồn thực tế (`com.pawcare.*`, `application.properties`, `database/init.sql`, `staysApi.js`) để đồng bộ tên gọi và cấu hình.
   - Commit theo tiến độ ngay sau khi lưu tệp.
+
+## Mốc 2 — Bước 0: Kiểm tra môi trường CSDL & Backend
+- **Thời điểm**: 2026-12-17
+- **Nội dung thực hiện**:
+  - Cập nhật quy tắc triển khai tuần tự vào `pawcare-clinic/AGENT.md`.
+  - Nạp `database/init.sql` vào MySQL 8 bằng `C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe` với biến môi trường `DB_PASSWORD`.
+  - Biên dịch và khởi động Backend (`.\gradlew.bat bootRun`), kiểm tra `GET /api/health`.
+- **Kết quả kiểm chứng**:
+  - `init.sql` nạp thành công (exit code 0).
+  - `GET http://localhost:8080/api/health` trả về `{"today":"2026-12-20","ok":true}`.
