@@ -101,3 +101,14 @@ Ghi chép tiến độ từng bước thực hiện, kết quả kiểm chứng 
   - Cập nhật `git status`, `git log --oneline`, `git diff --stat` thực tế vào mục 6 của `submission.md`.
 - **Kết quả kiểm chứng**:
   - Đáp ứng đầy đủ các tiêu chí của mục 1–4 trong bảng kiểm rà soát, `git status` sạch.
+
+## Mốc 9 — Unit Test JUnit 5 & Script API Test tự động (`curl.exe -i`)
+- **Thời điểm**: 2026-12-17
+- **Nội dung thực hiện**:
+  - Nạp lại `database/init.sql` (UTF-8), khởi động Backend (`8080`) và Frontend (`5173`), xác minh `/api/health` trả `{"ok":true,"today":"2026-12-20"}`.
+  - Viết bộ Unit Test JUnit 5 thuần `backend/src/test/java/com/pawcare/service/StayServiceTest.java` (10 test cases phủ đủ 4 nhóm biên: `daysNotice`/phí đổi, ngày hợp lệ, `PAW10`/`finalAmount`, chuyển trạng thái).
+  - Tạo và chạy `pawcare-clinic/scripts/api-test.ps1` dùng `curl.exe -i -sS` ghi log nguyên văn vào `api-test-output.log` (bỏ qua bởi `.gitignore`).
+  - Dán nguyên văn log đầu vào + HTTP response vào mục 2, 3, 4 của `submission.md`.
+- **Kết quả kiểm chứng**:
+  - `.\gradlew.bat test`: 10/10 PASSED (`BUILD SUCCESSFUL`).
+  - `scripts/api-test.ps1`: toàn bộ ca thành công và ca lỗi `400`, `404`, `409` của mục 4.1–4.3 chạy đúng.

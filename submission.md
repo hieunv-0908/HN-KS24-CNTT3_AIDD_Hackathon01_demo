@@ -27,42 +27,107 @@ Ghi đường dẫn các tệp quy ước dự án, đặc tả và kế hoạch
 Ghi đầu vào và kết quả chạy thật: ca thành công và ca lỗi (VD: lọc `" milo "`, trạng thái `UNKNOWN`, huỷ đơn đã huỷ, huỷ đơn không tồn tại).
 
 ```shell
-# Nạp lại database/init.sql rồi chạy Backend (PAWCARE_TODAY=2026-12-20)
-curl.exe -s "http://localhost:8080/api/stays?petName=%20milo%20"
-curl.exe -s "http://localhost:8080/api/stays?status=BOOKED&petName=bo"
-curl.exe -s -w "\nHTTP:%{http_code}" "http://localhost:8080/api/stays?status=UNKNOWN"
-curl.exe -s -w "\nHTTP:%{http_code}" -X POST "http://localhost:8080/api/stays/1/cancel"
-curl.exe -s -w "\nHTTP:%{http_code}" -X POST "http://localhost:8080/api/stays/1/cancel"
-curl.exe -s -w "\nHTTP:%{http_code}" -X POST "http://localhost:8080/api/stays/5/cancel"
-curl.exe -s -w "\nHTTP:%{http_code}" -X POST "http://localhost:8080/api/stays/999/cancel"
+# Chạy từ thư mục pawcare-clinic/ (sau khi nạp sạch database/init.sql và bật Backend cổng 8080):
+powershell -ExecutionPolicy Bypass -File .\scripts\api-test.ps1
 ```
 
 ```text
-=== 1. Filter petName=' milo ' ===
+=== [4.1] Filter petName=' milo ' (trim + case-insensitive) ===
+INPUT: GET http://localhost:8080/api/stays?petName=%20milo%20
+HTTP/1.1 200 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:46 GMT
+
 {"stays":[{"id":1,"petName":"Milo","ownerName":"Nguyen Minh Anh","kennelType":"SMALL","checkInDate":"2026-12-25","nights":2,"totalPrice":400000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":0,"completedDate":null}]}
 
-=== 2. Filter status=BOOKED&petName=bo ===
+=== [4.1] Filter status=BOOKED & petName=bo ===
+INPUT: GET http://localhost:8080/api/stays?status=BOOKED&petName=bo
+HTTP/1.1 200 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:46 GMT
+
 {"stays":[{"id":2,"petName":"Bong","ownerName":"Tran Quoc Bao","kennelType":"SMALL","checkInDate":"2026-12-22","nights":3,"totalPrice":600000,"status":"BOOKED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":0,"completedDate":null}]}
 
-=== 3. Filter status=UNKNOWN (expect 400) ===
+=== [4.1] Filter invalid status=UNKNOWN (400) ===
+INPUT: GET http://localhost:8080/api/stays?status=UNKNOWN
+HTTP/1.1 400 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:46 GMT
+Connection: close
+
 {"error":"Invalid status filter: UNKNOWN"}
-HTTP:400
 
-=== 4. Cancel BOOKED id=1 (expect 200) ===
-{"stay":{"id":1,"petName":"Milo","ownerName":"Nguyen Minh Anh","kennelType":"SMALL","checkInDate":"2026-12-25","nights":2,"totalPrice":400000,"status":"CANCELLED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":0,"completedDate":null}}
-HTTP:200
+=== [4.1] Cancel CANCELLED stay id=4 (409) ===
+INPUT: POST http://localhost:8080/api/stays/4/cancel
+HTTP/1.1 409 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:46 GMT
 
-=== 5. Cancel CANCELLED id=1 (expect 409) ===
 {"error":"Only BOOKED stays can be cancelled"}
-HTTP:409
 
-=== 6. Cancel COMPLETED id=5 (expect 409) ===
+=== [4.1] Cancel COMPLETED stay id=5 (409) ===
+INPUT: POST http://localhost:8080/api/stays/5/cancel
+HTTP/1.1 409 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:46 GMT
+
 {"error":"Only BOOKED stays can be cancelled"}
-HTTP:409
 
-=== 7. Cancel not found id=999 (expect 404) ===
+=== [4.1] Cancel non-existent stay id=999 (404) ===
+INPUT: POST http://localhost:8080/api/stays/999/cancel
+HTTP/1.1 404 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:46 GMT
+
 {"error":"Stay not found: 999"}
-HTTP:404
+
+=== [4.1] Cancel BOOKED stay id=17 (200) ===
+INPUT: POST http://localhost:8080/api/stays/17/cancel
+HTTP/1.1 200 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:46 GMT
+
+{"stay":{"id":17,"petName":"Ben","ownerName":"Kieu Anh Tuan","kennelType":"SMALL","checkInDate":"2026-12-30","nights":1,"totalPrice":200000,"status":"CANCELLED","rescheduleCount":0,"totalFee":0,"discount":0,"finalAmount":0,"completedDate":null}}
+
+=== [4.1] Cancel already CANCELLED stay id=17 (409) ===
+INPUT: POST http://localhost:8080/api/stays/17/cancel
+HTTP/1.1 409 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:46 GMT
+
+{"error":"Only BOOKED stays can be cancelled"}
 ```
 
 ---
@@ -72,59 +137,144 @@ HTTP:404
 Ghi các ca: phí 0, phí 15%, phí 30%, đổi quá 2 lần, ngày mới đủ chỗ, ngày mới sai, đơn đã qua ngày nhận chuồng, xem lịch sử.
 
 ```shell
-# Nạp lại database/init.sql rồi chạy Backend (PAWCARE_TODAY=2026-12-20)
-curl.exe -s -w "\nHTTP:%{http_code}" -X POST "http://localhost:8080/api/stays/1/reschedule" -H "Content-Type: application/json" -d '{\"newDate\":\"2026-12-27\"}'
-curl.exe -s -w "\nHTTP:%{http_code}" -X POST "http://localhost:8080/api/stays/2/reschedule" -H "Content-Type: application/json" -d '{\"newDate\":\"2026-12-27\"}'
-curl.exe -s -w "\nHTTP:%{http_code}" -X POST "http://localhost:8080/api/stays/3/reschedule" -H "Content-Type: application/json" -d '{\"newDate\":\"2026-12-26\"}'
-curl.exe -s -w "\nHTTP:%{http_code}" -X POST "http://localhost:8080/api/stays/15/reschedule" -H "Content-Type: application/json" -d '{\"newDate\":\"2026-12-26\"}'
-curl.exe -s -w "\nHTTP:%{http_code}" -X POST "http://localhost:8080/api/stays/10/reschedule" -H "Content-Type: application/json" -d '{\"newDate\":\"2026-12-27\"}'
-curl.exe -s -w "\nHTTP:%{http_code}" -X POST "http://localhost:8080/api/stays/13/reschedule" -H "Content-Type: application/json" -d '{\"newDate\":\"2026-12-27\"}'
-curl.exe -s -w "\nHTTP:%{http_code}" -X POST "http://localhost:8080/api/stays/11/reschedule" -H "Content-Type: application/json" -d '{\"newDate\":\"2026-02-31\"}'
-curl.exe -s -w "\nHTTP:%{http_code}" -X POST "http://localhost:8080/api/stays/4/reschedule" -H "Content-Type: application/json" -d '{\"newDate\":\"2026-12-27\"}'
-curl.exe -s -w "\nHTTP:%{http_code}" -X POST "http://localhost:8080/api/stays/999/reschedule" -H "Content-Type: application/json" -d '{\"newDate\":\"2026-12-27\"}'
-curl.exe -s -w "\nHTTP:%{http_code}" "http://localhost:8080/api/stays/2/reschedules"
+# Trích nguyên văn phần [4.2] từ pawcare-clinic/scripts/api-test-output.log
+powershell -ExecutionPolicy Bypass -File .\scripts\api-test.ps1
 ```
 
 ```text
-=== 1. Fee 0 (id=1, notice=5) ===
+=== [4.2] Reschedule id=1 notice>=3 days -> fee 0 (200) ===
+INPUT: POST http://localhost:8080/api/stays/1/reschedule | BODY: {"newDate":"2026-12-27"}
+HTTP/1.1 200 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:46 GMT
+
 {"stay":{"id":1,"petName":"Milo","ownerName":"Nguyen Minh Anh","kennelType":"SMALL","checkInDate":"2026-12-27","nights":2,"totalPrice":400000,"status":"BOOKED","rescheduleCount":1,"totalFee":0,"discount":0,"finalAmount":0,"completedDate":null},"fee":0,"history":[{"id":1,"stayId":1,"oldCheckInDate":"2026-12-25","newCheckInDate":"2026-12-27","noticeDays":5,"fee":0,"rescheduledDate":"2026-12-20"}]}
-HTTP:200
 
-=== 2. Fee 15% (id=2, notice=2) ===
+=== [4.2] Reschedule id=2 notice=2 days -> fee 15% (200) ===
+INPUT: POST http://localhost:8080/api/stays/2/reschedule | BODY: {"newDate":"2026-12-27"}
+HTTP/1.1 200 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:46 GMT
+
 {"stay":{"id":2,"petName":"Bong","ownerName":"Tran Quoc Bao","kennelType":"SMALL","checkInDate":"2026-12-27","nights":3,"totalPrice":600000,"status":"BOOKED","rescheduleCount":1,"totalFee":90000,"discount":0,"finalAmount":0,"completedDate":null},"fee":90000,"history":[{"id":2,"stayId":2,"oldCheckInDate":"2026-12-22","newCheckInDate":"2026-12-27","noticeDays":2,"fee":90000,"rescheduledDate":"2026-12-20"}]}
-HTTP:200
 
-=== 3. Fee 30% + LARGE on 2026-12-26 (id=3, notice=0) ===
+=== [4.2] Reschedule id=3 LARGE notice=0 days -> fee 30% (200) ===
+INPUT: POST http://localhost:8080/api/stays/3/reschedule | BODY: {"newDate":"2026-12-26"}
+HTTP/1.1 200 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:47 GMT
+
 {"stay":{"id":3,"petName":"Lucky","ownerName":"Le Thu Ha","kennelType":"LARGE","checkInDate":"2026-12-26","nights":2,"totalPrice":500000,"status":"BOOKED","rescheduleCount":1,"totalFee":150000,"discount":0,"finalAmount":0,"completedDate":null},"fee":150000,"history":[{"id":3,"stayId":3,"oldCheckInDate":"2026-12-20","newCheckInDate":"2026-12-26","noticeDays":0,"fee":150000,"rescheduledDate":"2026-12-20"}]}
-HTTP:200
 
-=== 4. Capacity full SMALL on 2026-12-26 (id=15 -> 409) ===
+=== [4.2] Reschedule id=15 SMALL to full 2026-12-26 (409) ===
+INPUT: POST http://localhost:8080/api/stays/15/reschedule | BODY: {"newDate":"2026-12-26"}
+HTTP/1.1 409 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:47 GMT
+
 {"error":"No available kennels for the new date"}
-HTTP:409
 
-=== 5. Max reschedule 2 reached (id=10 -> 409) ===
+=== [4.2] Reschedule id=10 max 2 times reached (409) ===
+INPUT: POST http://localhost:8080/api/stays/10/reschedule | BODY: {"newDate":"2026-12-27"}
+HTTP/1.1 409 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:47 GMT
+
 {"error":"Maximum reschedule limit (2) reached"}
-HTTP:409
 
-=== 6. Past check-in date (id=13 -> 409) ===
+=== [4.2] Reschedule id=13 past checkInDate (409) ===
+INPUT: POST http://localhost:8080/api/stays/13/reschedule | BODY: {"newDate":"2026-12-27"}
+HTTP/1.1 409 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:47 GMT
+
 {"error":"Cannot reschedule a stay whose check-in date has passed"}
-HTTP:409
 
-=== 7. Invalid date 2026-02-31 (id=11 -> 400) ===
+=== [4.2] Reschedule id=11 invalid date 2026-02-31 (400) ===
+INPUT: POST http://localhost:8080/api/stays/11/reschedule | BODY: {"newDate":"2026-02-31"}
+HTTP/1.1 400 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:47 GMT
+Connection: close
+
 {"error":"newDate is not a valid calendar date"}
-HTTP:400
 
-=== 8. CANCELLED status (id=4 -> 409) ===
+=== [4.2] Reschedule id=11 before TODAY 2026-12-19 (400) ===
+INPUT: POST http://localhost:8080/api/stays/11/reschedule | BODY: {"newDate":"2026-12-19"}
+HTTP/1.1 400 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:47 GMT
+Connection: close
+
+{"error":"newDate cannot be before today"}
+
+=== [4.2] Reschedule id=4 CANCELLED (409) ===
+INPUT: POST http://localhost:8080/api/stays/4/reschedule | BODY: {"newDate":"2026-12-27"}
+HTTP/1.1 409 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:47 GMT
+
 {"error":"Only BOOKED stays can be rescheduled"}
-HTTP:409
 
-=== 9. Not found (id=999 -> 404) ===
+=== [4.2] Reschedule id=999 not found (404) ===
+INPUT: POST http://localhost:8080/api/stays/999/reschedule | BODY: {"newDate":"2026-12-27"}
+HTTP/1.1 404 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:47 GMT
+
 {"error":"Stay not found: 999"}
-HTTP:404
 
-=== 10. Get reschedules for id=2 ===
+=== [4.2] Get reschedule history id=2 (200) ===
+INPUT: GET http://localhost:8080/api/stays/2/reschedules
+HTTP/1.1 200 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:47 GMT
+
 {"history":[{"id":2,"stayId":2,"oldCheckInDate":"2026-12-22","newCheckInDate":"2026-12-27","noticeDays":2,"fee":90000,"rescheduledDate":"2026-12-20"}]}
-HTTP:200
 ```
 
 ---
@@ -134,67 +284,158 @@ HTTP:200
 Ghi các ca: hoàn tất có `PAW10`, giảm chạm mức 100.000, không nhập mã, mã sai hoặc đơn 1 đêm, đơn chưa tới ngày nhận chuồng, đổi/huỷ sau khi hoàn tất, báo cáo một ngày, báo cáo thiếu ngày.
 
 ```shell
-# Nạp lại database/init.sql rồi chạy Backend (PAWCARE_TODAY=2026-12-20)
-curl.exe -s -w "\nHTTP:%{http_code}" -X POST "http://localhost:8080/api/stays/16/complete" -H "Content-Type: application/json" -d '{}'
-curl.exe -s -w "\nHTTP:%{http_code}" -X POST "http://localhost:8080/api/stays/3/complete" -H "Content-Type: application/json" -d '{\"loyaltyCode\":\"PAW10\"}'
-curl.exe -s -w "\nHTTP:%{http_code}" -X POST "http://localhost:8080/api/stays/14/complete" -H "Content-Type: application/json" -d '{\"loyaltyCode\":\"PAW10\"}'
-curl.exe -s -w "\nHTTP:%{http_code}" -X POST "http://localhost:8080/api/stays/13/complete" -H "Content-Type: application/json" -d '{\"loyaltyCode\":\"PAW10\"}'
-curl.exe -s -w "\nHTTP:%{http_code}" -X POST "http://localhost:8080/api/stays/12/complete" -H "Content-Type: application/json" -d '{\"loyaltyCode\":\"VIP99\"}'
-curl.exe -s -w "\nHTTP:%{http_code}" -X POST "http://localhost:8080/api/stays/1/complete" -H "Content-Type: application/json" -d '{}'
-curl.exe -s -w "\nHTTP:%{http_code}" -X POST "http://localhost:8080/api/stays/3/reschedule" -H "Content-Type: application/json" -d '{\"newDate\":\"2026-12-27\"}'
-curl.exe -s -w "\nHTTP:%{http_code}" -X POST "http://localhost:8080/api/stays/3/cancel"
-curl.exe -s -w "\nHTTP:%{http_code}" "http://localhost:8080/api/reports/daily?date=2026-12-19"
-curl.exe -s -w "\nHTTP:%{http_code}" "http://localhost:8080/api/reports/daily?date=2026-12-20"
-curl.exe -s -w "\nHTTP:%{http_code}" "http://localhost:8080/api/reports/daily"
-curl.exe -s -w "\nHTTP:%{http_code}" "http://localhost:8080/api/reports/daily?date=2026-02-31"
+# Trích nguyên văn phần [4.3] từ pawcare-clinic/scripts/api-test-output.log
+powershell -ExecutionPolicy Bypass -File .\scripts\api-test.ps1
 ```
 
 ```text
-=== 1. Complete no code (id=16, price=400k, fee=60k -> 460k) ===
+=== [4.3] Complete id=16 without loyaltyCode (200) ===
+INPUT: POST http://localhost:8080/api/stays/16/complete | BODY: {}
+HTTP/1.1 200 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:47 GMT
+
 {"stay":{"id":16,"petName":"Pi","ownerName":"Duong Thu Trang","kennelType":"SMALL","checkInDate":"2026-12-17","nights":2,"totalPrice":400000,"status":"COMPLETED","rescheduleCount":1,"totalFee":60000,"discount":0,"finalAmount":460000,"completedDate":"2026-12-20"}}
-HTTP:200
 
-=== 2. Complete PAW10 normal (id=3, 2 nights, 500k -> discount 50k, final 450k) ===
-{"stay":{"id":3,"petName":"Lucky","ownerName":"Le Thu Ha","kennelType":"LARGE","checkInDate":"2026-12-20","nights":2,"totalPrice":500000,"status":"COMPLETED","rescheduleCount":0,"totalFee":0,"discount":50000,"finalAmount":450000,"completedDate":"2026-12-20"}}
-HTTP:200
+=== [4.3] Complete id=22 with PAW10 2 nights (200) ===
+INPUT: POST http://localhost:8080/api/stays/22/complete | BODY: {"loyaltyCode":"PAW10"}
+HTTP/1.1 200 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:47 GMT
 
-=== 3. Complete PAW10 cap 100k (id=14, 5 nights, 1250k -> discount 100k, final 1150k) ===
+{"stay":{"id":22,"petName":"Sam","ownerName":"Chu Bich Ngoc","kennelType":"LARGE","checkInDate":"2026-12-19","nights":2,"totalPrice":500000,"status":"COMPLETED","rescheduleCount":0,"totalFee":0,"discount":50000,"finalAmount":450000,"completedDate":"2026-12-20"}}
+
+=== [4.3] Complete id=14 with PAW10 cap 100k (200) ===
+INPUT: POST http://localhost:8080/api/stays/14/complete | BODY: {"loyaltyCode":"PAW10"}
+HTTP/1.1 200 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:47 GMT
+
 {"stay":{"id":14,"petName":"Rex","ownerName":"Cao Minh Tri","kennelType":"LARGE","checkInDate":"2026-12-16","nights":5,"totalPrice":1250000,"status":"COMPLETED","rescheduleCount":0,"totalFee":0,"discount":100000,"finalAmount":1150000,"completedDate":"2026-12-20"}}
-HTTP:200
 
-=== 4. Complete PAW10 1 night (id=13 -> 400) ===
+=== [4.3] Complete id=13 with PAW10 1 night (400) ===
+INPUT: POST http://localhost:8080/api/stays/13/complete | BODY: {"loyaltyCode":"PAW10"}
+HTTP/1.1 400 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:47 GMT
+Connection: close
+
 {"error":"PAW10 requires at least 2 nights"}
-HTTP:400
 
-=== 5. Complete invalid code (id=12 -> 400) ===
+=== [4.3] Complete id=12 with invalid code VIP99 (400) ===
+INPUT: POST http://localhost:8080/api/stays/12/complete | BODY: {"loyaltyCode":"VIP99"}
+HTTP/1.1 400 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:47 GMT
+Connection: close
+
 {"error":"Invalid loyalty code: VIP99"}
-HTTP:400
 
-=== 6. Complete before check-in (id=1 -> 409) ===
+=== [4.3] Complete id=1 before checkInDate (409) ===
+INPUT: POST http://localhost:8080/api/stays/1/complete | BODY: {}
+HTTP/1.1 409 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:47 GMT
+
 {"error":"Cannot complete a stay before its check-in date"}
-HTTP:409
 
-=== 7. Reschedule after COMPLETED (id=3 -> 409) ===
+=== [4.3] Reschedule after COMPLETED id=16 (409) ===
+INPUT: POST http://localhost:8080/api/stays/16/reschedule | BODY: {"newDate":"2026-12-27"}
+HTTP/1.1 409 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:47 GMT
+
 {"error":"Only BOOKED stays can be rescheduled"}
-HTTP:409
 
-=== 8. Cancel after COMPLETED (id=3 -> 409) ===
+=== [4.3] Cancel after COMPLETED id=16 (409) ===
+INPUT: POST http://localhost:8080/api/stays/16/cancel
+HTTP/1.1 409 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:47 GMT
+
 {"error":"Only BOOKED stays can be cancelled"}
-HTTP:409
 
-=== 9. Daily report 2026-12-19 ===
-{"date":"2026-12-19","capacity":{"small":{"booked":1,"available":3,"total":4},"large":{"booked":1,"available":3,"total":4}},"revenue":{"completedCount":2,"totalPrice":650000,"totalFee":60000,"discount":40000,"finalAmount":670000}}
-HTTP:200
+=== [4.3] Daily report 2026-12-19 (200) ===
+INPUT: GET http://localhost:8080/api/reports/daily?date=2026-12-19
+HTTP/1.1 200 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:47 GMT
 
-=== 10. Daily report 2026-12-20 ===
+{"date":"2026-12-19","capacity":{"small":{"booked":1,"available":3,"total":4},"large":{"booked":0,"available":4,"total":4}},"revenue":{"completedCount":2,"totalPrice":650000,"totalFee":60000,"discount":40000,"finalAmount":670000}}
+
+=== [4.3] Daily report 2026-12-20 (200) ===
+INPUT: GET http://localhost:8080/api/reports/daily?date=2026-12-20
+HTTP/1.1 200 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:47 GMT
+
 {"date":"2026-12-20","capacity":{"small":{"booked":0,"available":4,"total":4},"large":{"booked":0,"available":4,"total":4}},"revenue":{"completedCount":3,"totalPrice":2150000,"totalFee":60000,"discount":150000,"finalAmount":2060000}}
-HTTP:200
 
-=== 11. Daily report missing/invalid date (400) ===
+=== [4.3] Daily report missing date (400) ===
+INPUT: GET http://localhost:8080/api/reports/daily
+HTTP/1.1 400 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:47 GMT
+Connection: close
+
 {"error":"date must be a valid YYYY-MM-DD date"}
-HTTP:400
+
+=== [4.3] Daily report invalid date 2026-02-31 (400) ===
+INPUT: GET http://localhost:8080/api/reports/daily?date=2026-02-31
+HTTP/1.1 400 
+Vary: Origin
+Vary: Access-Control-Request-Method
+Vary: Access-Control-Request-Headers
+Content-Type: application/json
+Transfer-Encoding: chunked
+Date: Thu, 17 Dec 2026 06:13:47 GMT
+Connection: close
+
 {"error":"date is not a valid calendar date"}
-HTTP:400
 ```
 
 ---
