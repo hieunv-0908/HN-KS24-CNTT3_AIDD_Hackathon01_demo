@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import { cancelStay, createStay, fetchHealth, fetchStays } from "./api/staysApi";
+import {
+  cancelStay,
+  createStay,
+  fetchHealth,
+  fetchReschedules,
+  fetchStays,
+  rescheduleStay,
+} from "./api/staysApi";
 
 const INITIAL_FORM = {
   petName: "",
@@ -16,6 +23,9 @@ export default function App() {
   const [statusFilter, setStatusFilter] = useState("");
   const [petNameFilter, setPetNameFilter] = useState("");
   const [banner, setBanner] = useState(null);
+  const [rescheduleTarget, setRescheduleTarget] = useState(null);
+  const [newDateInput, setNewDateInput] = useState("");
+  const [historyModal, setHistoryModal] = useState(null);
 
   async function refreshList(nextStatus = statusFilter, nextPetName = petNameFilter) {
     try {
@@ -51,6 +61,35 @@ export default function App() {
       await cancelStay(stayId);
       setBanner({ type: "ok", text: `Đã huỷ đơn #${stayId}` });
       await refreshList();
+    } catch (err) {
+      setBanner({ type: "err", text: err.message });
+    }
+  }
+
+  async function handleRescheduleSubmit(event) {
+    event.preventDefault();
+    if (!rescheduleTarget) return;
+    try {
+      const data = await rescheduleStay(rescheduleTarget.id, newDateInput);
+      setBanner({
+        type: "ok",
+        text: `Đã đổi ngày đơn #${rescheduleTarget.id} (phí: ${data.fee.toLocaleString("vi-VN")} VND)`,
+      });
+      setRescheduleTarget(null);
+      setNewDateInput("");
+      if (historyModal && historyModal.stayId === rescheduleTarget.id) {
+        setHistoryModal({ stayId: rescheduleTarget.id, petName: rescheduleTarget.petName, items: data.history });
+      }
+      await refreshList();
+    } catch (err) {
+      setBanner({ type: "err", text: err.message });
+    }
+  }
+
+  async function handleViewHistory(stay) {
+    try {
+      const data = await fetchReschedules(stay.id);
+      setHistoryModal({ stayId: stay.id, petName: stay.petName, items: data.history });
     } catch (err) {
       setBanner({ type: "err", text: err.message });
     }
@@ -152,17 +191,94 @@ export default function App() {
                 <td>{stay.rescheduleCount || 0}</td>
                 <td>{stay.status}</td>
                 <td>
-                  {stay.status === "BOOKED" && (
-                    <button type="button" onClick={() => handleCancel(stay.id)}>
-                      Huỷ
+                  <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+                    {stay.status === "BOOKED" && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setRescheduleTarget(stay);
+                            setNewDateInput(stay.checkInDate);
+                          }}
+                        >
+                          Đổi ngày
+                        </button>
+                        <button type="button" onClick={() => handleCancel(stay.id)}>
+                          Huỷ
+                        </button>
+                      </>
+                    )}
+                    <button type="button" onClick={() => handleViewHistory(stay)}>
+                      Lịch sử
                     </button>
-                  )}
+                  </div>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+
+      {rescheduleTarget && (
+        <div className="card">
+          <h3>
+            Đổi ngày nhận chuồng — Đơn #{rescheduleTarget.id} ({rescheduleTarget.petName})
+          </h3>
+          <form className="filter-row" onSubmit={handleRescheduleSubmit}>
+            <input
+              type="date"
+              value={newDateInput}
+              onChange={(e) => setNewDateInput(e.target.value)}
+              required
+            />
+            <button type="submit">Xác nhận đổi ngày</button>
+            <button type="button" onClick={() => setRescheduleTarget(null)}>
+              Đóng
+            </button>
+          </form>
+        </div>
+      )}
+
+      {historyModal && (
+        <div className="card">
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <h3>
+              Lịch sử đổi lịch — Đơn #{historyModal.stayId} ({historyModal.petName})
+            </h3>
+            <button type="button" onClick={() => setHistoryModal(null)}>
+              Đóng
+            </button>
+          </div>
+          {historyModal.items.length === 0 ? (
+            <p>Chưa có lịch sử đổi lịch nào được ghi nhận.</p>
+          ) : (
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Ngày cũ</th>
+                  <th>Ngày mới</th>
+                  <th>Số ngày báo trước</th>
+                  <th>Phí (VND)</th>
+                  <th>Ngày thực hiện</th>
+                </tr>
+              </thead>
+              <tbody>
+                {historyModal.items.map((item) => (
+                  <tr key={item.id}>
+                    <td>{item.id}</td>
+                    <td>{item.oldCheckInDate}</td>
+                    <td>{item.newCheckInDate}</td>
+                    <td>{item.noticeDays}</td>
+                    <td>{item.fee.toLocaleString("vi-VN")}</td>
+                    <td>{item.rescheduledDate}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      )}
     </div>
   );
 }

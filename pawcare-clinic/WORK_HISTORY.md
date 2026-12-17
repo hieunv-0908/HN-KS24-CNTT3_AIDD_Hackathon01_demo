@@ -44,3 +44,16 @@ Ghi chép tiến độ từng bước thực hiện, kết quả kiểm chứng 
   - `GET /api/stays?status=UNKNOWN` → `400` (`Invalid status filter: UNKNOWN`).
   - `POST /api/stays/1/cancel` → `200` (`status=CANCELLED`), dòng vẫn còn trong DB; huỷ lại `id=1` hoặc `id=5` (`COMPLETED`) → `409`; `id=999` → `404`.
   - `npm run build` tại `frontend/` thành công (`dist/index.html`).
+
+## Mốc 4 — Bước 2: Đổi ngày nhận chuồng & Lịch sử (Mục 4.2)
+- **Thời điểm**: 2026-12-17
+- **Nội dung thực hiện**:
+  - Backend: tạo `StayRescheduleHistory`, `StayRescheduleHistoryRepository`, `RescheduleStayRequest`, `RescheduleStayResponse`; cài đặt `rescheduleStay` & `getRescheduleHistory` trong `StayService` và `StayController`.
+  - Frontend (`staysApi.js`, `App.jsx`): thêm nút **Đổi ngày**, form đổi ngày, và nút/bảng xem **Lịch sử đổi lịch** từng đơn.
+- **Kết quả kiểm chứng**:
+  - Báo trước ≥ 3 ngày (`id=1`, notice=5) → `fee=0`, `200`.
+  - Báo trước 1–2 ngày (`id=2`, notice=2) → `fee=90000` (15%), `200`.
+  - Báo trước 0 ngày (`id=3`, `LARGE`, notice=0) sang `2026-12-26` (đã có 4 đơn `SMALL`) → `fee=150000` (30%), `200` (kiểm chứng đếm sức chứa `SMALL`/`LARGE` riêng).
+  - Hết chỗ `SMALL` ngày `2026-12-26` (`id=15`) → `409`; quá 2 lần (`id=10`) → `409`; quá ngày nhận chuồng (`id=13`) → `409`; trạng thái `CANCELLED` (`id=4`) → `409`; ngày sai `2026-02-31` (`id=11`) → `400`; `id=999` → `404`.
+  - `GET /api/stays/2/reschedules` trả về lịch sử đã lưu trong MySQL (`200`).
+  - `npm run build` tại `frontend/` thành công (845ms).

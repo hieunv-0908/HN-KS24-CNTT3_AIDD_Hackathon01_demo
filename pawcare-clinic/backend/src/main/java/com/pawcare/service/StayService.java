@@ -1,13 +1,20 @@
 package com.pawcare.service;
 
 import com.pawcare.dto.CreateStayRequest;
+import com.pawcare.dto.RescheduleStayRequest;
+import com.pawcare.dto.RescheduleStayResponse;
 import com.pawcare.exception.ApiException;
 import com.pawcare.model.KennelType;
 import com.pawcare.model.Stay;
+import com.pawcare.model.StayRescheduleHistory;
 import com.pawcare.model.StayStatus;
 import com.pawcare.repository.StayRepository;
+import com.pawcare.repository.StayRescheduleHistoryRepository;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.beans.factory.annotation.Value;
@@ -18,14 +25,20 @@ import org.springframework.transaction.annotation.Transactional;
 @Service
 public class StayService {
   public static final int MAX_CAPACITY_PER_TYPE = 4;
+  public static final int MAX_RESCHEDULE_COUNT = 2;
+  private static final DateTimeFormatter STRICT_DATE_FORMATTER =
+      DateTimeFormatter.ofPattern("uuuu-MM-dd").withResolverStyle(ResolverStyle.STRICT);
 
   private final StayRepository stayRepository;
+  private final StayRescheduleHistoryRepository historyRepository;
   private final String configuredToday;
 
   public StayService(
       StayRepository stayRepository,
+      StayRescheduleHistoryRepository historyRepository,
       @Value("${pawcare.today:2026-12-20}") String configuredToday) {
     this.stayRepository = stayRepository;
+    this.historyRepository = historyRepository;
     this.configuredToday = configuredToday;
   }
 
@@ -38,7 +51,7 @@ public class StayService {
       throw new ApiException(HttpStatus.BAD_REQUEST, fieldName + " must be a valid YYYY-MM-DD date");
     }
     try {
-      return LocalDate.parse(rawDate);
+      return LocalDate.parse(rawDate, STRICT_DATE_FORMATTER);
     } catch (DateTimeParseException ex) {
       throw new ApiException(HttpStatus.BAD_REQUEST, fieldName + " is not a valid calendar date");
     }
@@ -74,6 +87,73 @@ public class StayService {
     }
     stay.setStatus(StayStatus.CANCELLED);
     return stayRepository.save(stay);
+  }
+
+  @Transactional
+  public RescheduleStayResponse rescheduleStay(Long id, RescheduleStayRequest request) {
+    Stay stay = stayRepository.findById(id)
+        .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Stay not found: " + id));
+
+    LocalDate today = getToday();
+    LocalDate newDate = parseStrictDate(request == null ? null : request.getNewDate(), "newDate");
+    if (newDate.equals(stay.getCheckInDate())) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, "newDate must be different from current checkInDate");
+    }
+    if (newDate.isBefore(today)) {
+      throw new ApiException(HttpStatus.BAD_REQUEST, "newDate cannot be before today");
+    }
+
+    if (stay.getStatus() != StayStatus.BOOKED) {
+      throw new ApiException(HttpStatus.CONFLICT, "Only BOOKED stays can be rescheduled");
+    }
+
+    long noticeDays = ChronoUnit.DAYS.between(today, stay.getCheckInDate());
+    if (noticeDays < 0) {
+      throw new ApiException(HttpStatus.CONFLICT, "Cannot reschedule a stay whose check-in date has passed");
+    }
+    if (stay.getRescheduleCount() >= MAX_RESCHEDULE_COUNT) {
+      throw new ApiException(HttpStatus.CONFLICT, "Maximum reschedule limit (2) reached");
+    }
+
+    long usedCapacity = stayRepository.countByCheckInDateAndKennelTypeAndStatus(
+        newDate, stay.getKennelType(), StayStatus.BOOKED);
+    if (usedCapacity >= MAX_CAPACITY_PER_TYPE) {
+      throw new ApiException(HttpStatus.CONFLICT, "No available kennels for the new date");
+    }
+
+    int fee;
+    if (noticeDays >= 3) {
+      fee = 0;
+    } else if (noticeDays >= 1) {
+      fee = (int) Math.round(stay.getTotalPrice() * 0.15);
+    } else {
+      fee = (int) Math.round(stay.getTotalPrice() * 0.30);
+    }
+
+    LocalDate oldDate = stay.getCheckInDate();
+    stay.setCheckInDate(newDate);
+    stay.setRescheduleCount(stay.getRescheduleCount() + 1);
+    stay.setTotalFee(stay.getTotalFee() + fee);
+    Stay updatedStay = stayRepository.save(stay);
+
+    StayRescheduleHistory record = new StayRescheduleHistory();
+    record.setStayId(updatedStay.getId());
+    record.setOldCheckInDate(oldDate);
+    record.setNewCheckInDate(newDate);
+    record.setNoticeDays((int) noticeDays);
+    record.setFee(fee);
+    record.setRescheduledDate(today);
+    historyRepository.save(record);
+
+    List<StayRescheduleHistory> history = historyRepository.findByStayIdOrderByIdAsc(updatedStay.getId());
+    return new RescheduleStayResponse(updatedStay, fee, history);
+  }
+
+  public List<StayRescheduleHistory> getRescheduleHistory(Long id) {
+    if (!stayRepository.existsById(id)) {
+      throw new ApiException(HttpStatus.NOT_FOUND, "Stay not found: " + id);
+    }
+    return historyRepository.findByStayIdOrderByIdAsc(id);
   }
 
   public Stay createStay(CreateStayRequest request) {
