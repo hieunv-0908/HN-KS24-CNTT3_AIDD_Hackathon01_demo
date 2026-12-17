@@ -81,3 +81,13 @@ Ghi chép tiến độ từng bước thực hiện, kết quả kiểm chứng 
 - **Kết quả kiểm chứng**:
   - `sample-agent.diff` và `database/init.sql` giữ nguyên không chỉnh sửa.
   - `git status` sạch sau commit bàn giao.
+
+## Mốc 7 — Tách đặc tả nghiệp vụ sang SPEC.md
+- **Thời điểm**: 2026-12-17
+- **Nội dung thực hiện**:
+  - Tách phần đặc tả nghiệp vụ, trường hợp biên và phạm vi không làm từ `AGENT.md` sang tệp riêng `pawcare-clinic/SPEC.md`.
+  - Giữ `pawcare-clinic/AGENT.md` tập trung vào quy ước kỹ thuật & quy trình làm việc (có liên kết tới `SPEC.md`, `PLAN.md`, `WORK_HISTORY.md`).
+  - Cập nhật đường dẫn tài liệu trong mục 1 của `submission.md`.
+- **Kết quả kiểm chứng**:
+  - Đủ 3 tệp độc lập theo yêu cầu mục 4.5: `AGENT.md` (quy ước), `SPEC.md` (đặc tả), `PLAN.md` (kế hoạch).
+  - Commit tiến độ và `git status` sạch.

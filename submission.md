@@ -14,7 +14,8 @@
 Ghi đường dẫn các tệp quy ước dự án, đặc tả và kế hoạch trong repository (giảng viên chấm trực tiếp trên các tệp này):
 
 ```text
-- Quy ước dự án & Đặc tả (kèm trường hợp biên và phạm vi không làm): pawcare-clinic/AGENT.md
+- Quy ước dự án cho agent: pawcare-clinic/AGENT.md
+- Tài liệu đặc tả (nghiệp vụ, trường hợp biên, phạm vi không làm): pawcare-clinic/SPEC.md
 - Kế hoạch triển khai theo từng bước có cách kiểm chứng: pawcare-clinic/PLAN.md
 - Lịch sử làm việc theo từng mốc tiến độ: pawcare-clinic/WORK_HISTORY.md
 ```
