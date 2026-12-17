@@ -1,9 +1,9 @@
 # PHIẾU NỘP BÀI – HACKATHON 01
 
 - **Mã đề:** 01
-- **Họ và tên:** (Điền họ và tên)
-- **Lớp:** (Điền tên lớp)
-- **Link repository GitHub:** (Điền link repository)
+- **Họ và tên:** Nguyễn Văn Hiếu
+- **Lớp:** CNTT3
+- **Link repository GitHub:** https://github.com/hieunv-0908/HN-KS24-CNTT3_AIDD_Hackathon01_demo
 - **Hệ điều hành:** Windows
 - **Phiên bản Java, Node.js:** Java 17 (runtime `17.0.18` / JDK `21.0.11`), Node.js `v22.18.0`
 
@@ -456,6 +456,8 @@ Dán kết quả `git log --oneline`, `git diff --stat <commit đầu> HEAD`, `g
 
 ```text
 $ git log --oneline
+162b57e test: add JUnit 5 unit tests, api-test.ps1 script, and verbatim logs
+03b339c docs: update submission git summary and work history
 ddd2a41 docs: refine AGENT.md, SPEC.md, and PLAN.md against rubric
 168a7d6 docs: separate business spec into SPEC.md and update submission
 cbc6d47 docs: complete submission evidence, diff review, and work history
@@ -467,24 +469,26 @@ ddc8766 docs: complete step 0 verification and sequential rule
 42226a0 chore: initial starter-kit
 
 $ git diff --stat 42226a0 HEAD
- pawcare-clinic/AGENT.md                            |  59 ++++-
- pawcare-clinic/PLAN.md                             |  52 +++++
- pawcare-clinic/SPEC.md                             | 113 ++++++++++
- pawcare-clinic/WORK_HISTORY.md                     |  93 ++++++++
+ pawcare-clinic/AGENT.md                            |  59 ++-
+ pawcare-clinic/PLAN.md                             |  52 +++
+ pawcare-clinic/SPEC.md                             | 113 +++++
+ pawcare-clinic/WORK_HISTORY.md                     | 114 ++++++
  .../com/pawcare/controller/ReportController.java   |  23 ++
- .../com/pawcare/controller/StayController.java     |  34 ++-
+ .../com/pawcare/controller/StayController.java     |  34 +-
  .../java/com/pawcare/dto/CompleteStayRequest.java  |   8 +
- .../java/com/pawcare/dto/DailyReportResponse.java  |  75 +++++++
+ .../java/com/pawcare/dto/DailyReportResponse.java  |  75 ++++
  .../java/com/pawcare/dto/RescheduleStayRequest.java  |   8 +
- .../java/com/pawcare/dto/RescheduleStayResponse.java |  21 ++
- .../com/pawcare/model/StayRescheduleHistory.java   |  51 +++++
+ .../java/com/pawcare/dto/RescheduleStayResponse.java |  21 +
+ .../com/pawcare/model/StayRescheduleHistory.java   |  51 +++
  .../com/pawcare/repository/StayRepository.java     |   1 +
  .../StayRescheduleHistoryRepository.java           |   9 +
- .../main/java/com/pawcare/service/StayService.java | 183 ++++++++++++++-
- pawcare-clinic/frontend/src/App.jsx                | 245 ++++++++++++++++++++-
- pawcare-clinic/frontend/src/api/staysApi.js        |  44 +++-
- submission.md                                      | 203 +++++++++++++++--
- 17 files changed, 1185 insertions(+), 37 deletions(-)
+ .../main/java/com/pawcare/service/StayService.java | 183 ++++++++-
+ .../java/com/pawcare/service/StayServiceTest.java  | 239 +++++++++++
+ pawcare-clinic/frontend/src/App.jsx                | 245 ++++++++++-
+ pawcare-clinic/frontend/src/api/staysApi.js        |  44 +-
+ pawcare-clinic/scripts/api-test.ps1                |  75 ++++
+ submission.md                                      | 453 ++++++++++++++++++++-
+ 19 files changed, 1770 insertions(+), 37 deletions(-)
 
 $ git status
 On branch master
@@ -497,5 +501,5 @@ dist/assets/index-CpeTF0i0.css    0.97 kB │ gzip:  0.47 kB
 dist/assets/index-vexZU4yQ.js   151.65 kB │ gzip: 48.47 kB
 ✓ built in 998ms
 
-Nhận xét phạm vi sửa: Chỉ chỉnh sửa đúng các tệp tài liệu quy ước/đặc tả/kế hoạch/lịch sử/nộp bài và mã nguồn Backend/Frontend phục vụ mục 4.1–4.3; không sửa database/init.sql, không sửa sample-agent.diff, không commit .env, backend/build/, backend/.gradle/ hay frontend/node_modules/.
+Nhận xét phạm vi sửa: Chỉ chỉnh sửa đúng các tệp tài liệu quy ước/đặc tả/kế hoạch/lịch sử/nộp bài, bộ test JUnit 5/script kiểm thử và mã nguồn Backend/Frontend phục vụ mục 4.1–4.3; không sửa database/init.sql, không sửa sample-agent.diff, không commit .env, backend/build/, backend/.gradle/ hay frontend/node_modules/.
 ```
